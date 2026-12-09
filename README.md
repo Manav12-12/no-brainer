@@ -207,7 +207,7 @@ Create the environment entirely from the downloaded wheelhouse:
 make setup
 ```
 
-`make setup` creates `.venv`, installs pinned packages without an index,
+`make setup` runs `uv sync --locked`,
 verifies available manifests, and runs the offline smoke test.
 
 ## Run the live simulation
@@ -256,7 +256,7 @@ Press `Ctrl+C` in the terminal to stop the local server.
 If port 8765 is occupied, run:
 
 ```bash
-PYTHONPATH=src .venv/bin/python scripts/run_live_simulation.py --port 8877
+uv run --locked python scripts/run_live_simulation.py --port 8877
 ```
 
 ## Run the engineering paths
@@ -312,9 +312,9 @@ model version are rejected.
 make lint
 make typecheck
 make test
-.venv/bin/python -m bandit -c pyproject.toml -r src
-.venv/bin/python -m detect_secrets scan --baseline .secrets.baseline
-.venv/bin/python scripts/verify_manifest.py
+uv run --locked bandit -c pyproject.toml -r src
+uv run --locked detect-secrets scan --baseline .secrets.baseline
+uv run --locked python scripts/verify_manifest.py
 ```
 
 The final verification passed Ruff, strict mypy, 60 tests, Bandit,

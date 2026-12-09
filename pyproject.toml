@@ -50,6 +50,7 @@ packages = ["src/sentinel"]
 
 [tool.pytest.ini_options]
 addopts = "--strict-markers --timeout=60"
+pythonpath = ["."]
 testpaths = ["tests"]
 markers = [
   "unit: isolated unit tests",

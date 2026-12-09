@@ -1,56 +1,54 @@
-PYTHON := .venv/bin/python
 UV := uv
-export PYTHONPATH := src
+UV_RUN := $(UV) run --locked
 
 .PHONY: setup lint typecheck test audit smoke live jev-check jev-plan jev-record experiments fullbrain public-data jev-calibration-plan jev-calibrate
 
 setup:
-	$(UV) venv --python 3.11 --allow-existing
-	$(UV) pip install --python $(PYTHON) --no-index --find-links wheelhouse -r requirements.lock
-	$(PYTHON) scripts/verify_manifest.py
-	$(PYTHON) -m sentinel.cli smoke
+	$(UV) sync --locked
+	$(UV_RUN) python scripts/verify_manifest.py
+	$(UV_RUN) sentinel smoke
 
 lint:
-	$(PYTHON) -m ruff check .
-	$(PYTHON) -m ruff format --check .
+	$(UV_RUN) ruff check .
+	$(UV_RUN) ruff format --check .
 
 typecheck:
-	$(PYTHON) -m mypy src
+	$(UV_RUN) mypy src
 
 test:
-	$(PYTHON) -m pytest -m "not slow and not fullbrain and not live_jev" --disable-socket --allow-unix-socket --cov --cov-report=term-missing
+	$(UV_RUN) pytest -m "not slow and not fullbrain and not live_jev" --disable-socket --allow-unix-socket --cov --cov-report=term-missing
 
 smoke:
-	$(PYTHON) -m sentinel.cli smoke
+	$(UV_RUN) sentinel smoke
 
 live:
-	$(PYTHON) scripts/run_live_simulation.py
+	$(UV_RUN) python scripts/run_live_simulation.py
 
 jev-check:
-	$(PYTHON) -m sentinel.cli jev-check --confirm-live
+	$(UV_RUN) sentinel jev-check --confirm-live
 
 jev-plan:
-	$(PYTHON) scripts/estimate_jev_calls.py
+	$(UV_RUN) python scripts/estimate_jev_calls.py
 
 jev-record:
-	$(PYTHON) scripts/run_experiments.py --mode record
+	$(UV_RUN) python scripts/run_experiments.py --mode record
 
 experiments:
-	$(PYTHON) scripts/run_experiments.py --mode replay
+	$(UV_RUN) python scripts/run_experiments.py --mode replay
 
 fullbrain:
-	$(PYTHON) scripts/run_fullbrain.py
+	$(UV_RUN) python scripts/run_fullbrain.py
 
 public-data:
-	$(PYTHON) scripts/prepare_unsw.py
-	$(PYTHON) scripts/run_public_evaluation.py
+	$(UV_RUN) python scripts/prepare_unsw.py
+	$(UV_RUN) python scripts/run_public_evaluation.py
 
 jev-calibration-plan:
-	$(PYTHON) scripts/run_jev_calibration.py --mode plan
+	$(UV_RUN) python scripts/run_jev_calibration.py --mode plan
 
 jev-calibrate:
-	$(PYTHON) scripts/run_jev_calibration.py --mode record --confirm-live
+	$(UV_RUN) python scripts/run_jev_calibration.py --mode record --confirm-live
 
 audit: lint typecheck test
-	$(PYTHON) -m bandit -c pyproject.toml -r src
-	$(PYTHON) -m detect_secrets scan --baseline .secrets.baseline
+	$(UV_RUN) bandit -c pyproject.toml -r src
+	$(UV_RUN) detect-secrets scan --baseline .secrets.baseline
